@@ -28,12 +28,15 @@
       <StackPanel Spacing="6">
         <TextBlock Text="Mode" FontWeight="Bold"/>
         <WrapPanel x:Name="ModePanel"/>
+        <TextBlock x:Name="ModeStatus" Opacity="0.7"/>
         <TextBlock Text="Control" FontWeight="Bold" Margin="0,8,0,0"/>
         <WrapPanel>
           <Button x:Name="CmdModeBtn" Content="Cmd (Ctrl-C)" Margin="0,0,4,4"/>
           <Button x:Name="ConverseBtn" Content="Converse (K)" Margin="0,0,4,4"/>
           <Button x:Name="RcveBtn" Content="Receive" Margin="0,0,4,4"/>
           <Button x:Name="XmitBtn" Content="Transmit" Margin="0,0,4,4"/>
+          <Button x:Name="StopTxBtn" Content="Stop TX (Ctrl-D)" Margin="0,0,4,4"/>
+          <Button x:Name="EmergencyBtn" Content="Emergency Stop" Margin="0,0,4,4"/>
           <Button x:Name="AttentionBtn" Content="Wake (CR)" Margin="0,0,4,4"/>
           <ToggleButton x:Name="KissToggle" Content="KISS: OFF" Margin="0,0,4,4"/>
         </WrapPanel>

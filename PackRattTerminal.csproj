@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="tests\**" />
     <AvaloniaResource Include="icon.png" />
   </ItemGroup>
 
