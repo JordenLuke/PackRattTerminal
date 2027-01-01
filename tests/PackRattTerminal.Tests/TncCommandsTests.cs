@@ -96,6 +96,14 @@ public class TncModeTrackerTests
     }
 
     [Fact]
+    public void Mode_change_reply_is_parsed_when_fed_one_byte_at_a_time()
+    {
+        var t = new TncModeTracker();
+        foreach (var ch in "Opmode   was MOrse     \r\nOpmode   now PAcket    \r\ncmd:") t.Feed(ch.ToString());
+        Assert.Equal(TncMode.Packet, t.Confirmed);
+    }
+
+    [Fact]
     public void Reset_forgets_everything()
     {
         var t = new TncModeTracker();
