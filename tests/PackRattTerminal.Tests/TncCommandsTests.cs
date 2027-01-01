@@ -4,11 +4,11 @@ using PackRattTerminal;
 public class TncCommandsTests
 {
     [Fact]
-    public void Morse_transmit_and_receive_use_single_letters()
+    public void Morse_transmit_and_receive_use_single_letters_with_cr()
     {
-        Assert.Equal(new[] { TncStep.Raw("X") }, TncCommands.Resolve(TncMode.Morse, TncAction.Transmit));
-        Assert.Equal(new[] { TncStep.Raw("X") }, TncCommands.Resolve(TncMode.Morse, TncAction.Converse));
-        Assert.Equal(new[] { TncStep.Raw("R") }, TncCommands.Resolve(TncMode.Morse, TncAction.Receive));
+        Assert.Equal(new[] { TncStep.Line("X") }, TncCommands.Resolve(TncMode.Morse, TncAction.Transmit));
+        Assert.Equal(new[] { TncStep.Line("X") }, TncCommands.Resolve(TncMode.Morse, TncAction.Converse));
+        Assert.Equal(new[] { TncStep.Line("R") }, TncCommands.Resolve(TncMode.Morse, TncAction.Receive));
     }
 
     [Theory]
@@ -33,13 +33,11 @@ public class TncCommandsTests
     }
 
     [Fact]
-    public void Morse_emergency_stop_repeats_ctrl_c_until_prompt_then_R()
+    public void Morse_emergency_stop_sends_break_then_R()
     {
         var steps = TncCommands.Resolve(TncMode.Morse, TncAction.EmergencyStop);
         Assert.Equal(2, steps.Length);
-        Assert.Equal(TncStepKind.CtrlCUntilPrompt, steps[0].Kind);
-        Assert.Equal(0x03, steps[0].Code);
-        Assert.True(steps[0].Attempts > 1);
+        Assert.Equal(TncStepKind.BreakToPrompt, steps[0].Kind);
         Assert.Equal(TncStep.Line("R"), steps[1]);
     }
 

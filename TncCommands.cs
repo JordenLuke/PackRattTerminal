@@ -17,6 +17,8 @@ public enum TncStepKind
     Raw,
     /// <summary>Send Ctrl-C (repeated, Attempts times, TimeoutMs apart) until the "cmd:" prompt appears; abort if it never does.</summary>
     CtrlCUntilPrompt,
+    /// <summary>Send a serial BREAK (TimeoutMs to wait) and require the "cmd:" prompt; the reliable way out of a stuck transmit.</summary>
+    BreakToPrompt,
     /// <summary>Wait for the "cmd:" prompt; abort the remaining steps if it never appears.</summary>
     WaitCommandPrompt,
 }
@@ -27,6 +29,7 @@ public readonly record struct TncStep(TncStepKind Kind, string Text = "", byte C
     public static TncStep Line(string text) => new(TncStepKind.Line, text);
     public static TncStep Raw(string text) => new(TncStepKind.Raw, text);
     public static TncStep WaitPrompt(int timeoutMs = 4000) => new(TncStepKind.WaitCommandPrompt, TimeoutMs: timeoutMs);
+    public static TncStep Break(int timeoutMs = 3000) => new(TncStepKind.BreakToPrompt, TimeoutMs: timeoutMs);
     public static TncStep CtrlCUntilPrompt(int attempts = 5, int timeoutMs = 1500) =>
         new(TncStepKind.CtrlCUntilPrompt, Code: CtrlC, TimeoutMs: timeoutMs, Attempts: attempts);
     private const byte CtrlC = 0x03;
@@ -44,14 +47,15 @@ public static class TncCommands
         return action switch
         {
             TncAction.EnterCommandMode => new[] { TncStep.Ctrl(CtrlC) },
-            TncAction.Transmit => morse ? new[] { TncStep.Raw("X") } : new[] { TncStep.Line("XMIT") },
-            TncAction.Receive => morse ? new[] { TncStep.Raw("R") } : new[] { TncStep.Line("RCVE") },
-            TncAction.Converse => morse ? new[] { TncStep.Raw("X") } : new[] { TncStep.Line("K") },
+            // In Morse, X and R are command-mode immediates but the TNC only acts on them with a CR.
+            TncAction.Transmit => morse ? new[] { TncStep.Line("X") } : new[] { TncStep.Line("XMIT") },
+            TncAction.Receive => morse ? new[] { TncStep.Line("R") } : new[] { TncStep.Line("RCVE") },
+            TncAction.Converse => morse ? new[] { TncStep.Line("X") } : new[] { TncStep.Line("K") },
             // Ctrl-D lets the transmit buffer drain first, so it is not an emergency stop.
             TncAction.StopTransmission => morse ? new[] { TncStep.Ctrl(CtrlD) } : new[] { TncStep.Ctrl(CtrlC) },
             TncAction.EmergencyStop => morse
-                ? new[] { TncStep.CtrlCUntilPrompt(), TncStep.Line("R") }
-                : new[] { TncStep.CtrlCUntilPrompt() },
+                ? new[] { TncStep.Break(), TncStep.Line("R") }
+                : new[] { TncStep.Break() },
             _ => Array.Empty<TncStep>(),
         };
     }

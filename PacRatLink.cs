@@ -159,6 +159,28 @@ public sealed class PacRatLink : IDisposable
         return false;
     }
 
+    /// <summary>Sends a serial BREAK (which the PK-232 honours even while transmitting) and waits for a token.</summary>
+    public bool SendBreakAndWait(string token, int timeoutMs)
+    {
+        if (_port is not { IsOpen: true }) return false;
+        lock (_textGate) _recent.Clear();
+        Log.Info("TX BREAK");
+        try
+        {
+            _port.BreakState = true;
+            Thread.Sleep(400);
+            _port.BreakState = false;
+        }
+        catch (Exception ex) { Log.Info("BREAK ERROR " + ex.Message); Error?.Invoke(ex.Message); return false; }
+        var end = Environment.TickCount64 + timeoutMs;
+        while (Environment.TickCount64 < end)
+        {
+            lock (_textGate) if (_recent.ToString().Contains(token)) return true;
+            Thread.Sleep(30);
+        }
+        return false;
+    }
+
     private void ReadLoop()
     {
         var buf = new byte[512];

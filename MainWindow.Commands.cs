@@ -64,6 +64,15 @@ public partial class MainWindow
                             return;
                         }
                         break;
+                    case TncStepKind.BreakToPrompt:
+                        _mode.LeftPrompt();
+                        Append($"» BREAK ({action})\n");
+                        if (!await Task.Run(() => _link.SendBreakAndWait("cmd:", step.TimeoutMs)))
+                        {
+                            Append("[No cmd: prompt after BREAK - " + action + " not completed]\n", Brushes.OrangeRed);
+                            return;
+                        }
+                        break;
                     case TncStepKind.WaitCommandPrompt:
                         bool ok = await Task.Run(() => _link.WaitFor("cmd:", step.TimeoutMs));
                         if (!ok)
