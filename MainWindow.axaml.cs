@@ -272,6 +272,13 @@ public partial class MainWindow : Window
     {
         var text = InputBox.Text ?? "";
         if (_link.KissMode) { SendAprs(text); InputBox.Text = ""; return; }
+        if (_mode.Effective == TncMode.Morse && AutoMorseCheck.IsChecked == true && text.Trim().Length > 0 && !text.StartsWith('/') && !_morseSending && !_actionRunning)
+        {
+            _ = SendMorseMessage(text.Trim());
+            InputBox.Text = "";
+            return;
+        }
+        if (text.StartsWith('/') && AutoMorseCheck.IsChecked == true) text = text[1..];
         if (CmdOnlyCheck.IsChecked == true) Send(text);
         else if (_link.IsOpen) { Append("» " + text); _link.SendRaw(text); }
         InputBox.Text = "";

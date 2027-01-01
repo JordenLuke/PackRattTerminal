@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -49,9 +50,92 @@ public partial class MainWindow
         EmergencyBtn.Content = TncCommands.Label(mode, TncAction.EmergencyStop);
     }
 
+    private bool _morseSending;
+    private volatile bool _morseAbort;
+
+    private async Task<bool> CmdAndWait(string line, int timeoutMs = 4000)
+    {
+        _mode.LeftPrompt();
+        Append("» " + line + "\n");
+        return await Task.Run(() =>
+        {
+            _link.SendLine(line);
+            return _link.WaitFor("cmd:", timeoutMs);
+        });
+    }
+
+    /// <summary>
+    /// Morse auto-send: EAS on, key with X, send text, Ctrl-D, wait until the TNC has echoed every character
+    /// (EAS echoes only as characters go on the air), drop to cmd: and send R to return to receive.
+    /// </summary>
+    private async Task SendMorseMessage(string text)
+    {
+        if (!_link.IsOpen || _link.KissMode) return;
+        _morseSending = true;
+        _morseAbort = false;
+        var echo = new System.Text.StringBuilder();
+        long lastRx = Environment.TickCount64;
+        bool capturing = false;
+        Action<string> onRx = t => { if (capturing) lock (echo) { echo.Append(t); lastRx = Environment.TickCount64; } };
+        _link.TextReceived += onRx;
+        try
+        {
+            Append($"[Morse auto-send: {text}]\n", Brushes.Cyan);
+            if (!await Task.Run(() => _link.SendBreakAndWait("cmd:", 3000)))
+            { Append("[No cmd: prompt - Morse send cancelled]\n", Brushes.OrangeRed); return; }
+            if (!await CmdAndWait("EAS ON")) { Append("[EAS ON failed - cancelled]\n", Brushes.OrangeRed); return; }
+
+            _mode.LeftPrompt();
+            Append("» X\n");
+            _link.SendLine("X");
+            await Task.Delay(800);
+            lock (echo) echo.Clear();
+            capturing = true;
+            lastRx = Environment.TickCount64;
+
+            Append("» " + text + "  ^D\n");
+            _link.SendRaw(text);
+            _link.SendControl(TncCommands.CtrlD);
+
+            int expected = 0;
+            foreach (var ch in text) if (!char.IsWhiteSpace(ch)) expected++;
+            long start = Environment.TickCount64;
+            long maxMs = 15000 + text.Length * 1500L;
+            bool prompt = false;
+            while (!_morseAbort && Environment.TickCount64 - start < maxMs)
+            {
+                string s; long idle;
+                lock (echo) { s = echo.ToString(); idle = Environment.TickCount64 - lastRx; }
+                if (s.Contains("cmd:")) { prompt = true; break; }
+                int got = 0;
+                foreach (var ch in s) if (!char.IsWhiteSpace(ch)) got++;
+                if (got >= expected && idle > 2000) break;
+                await Task.Delay(100);
+            }
+            capturing = false;
+            if (_morseAbort) { Append("[Morse send aborted]\n", Brushes.OrangeRed); return; }
+
+            if (!prompt)
+            {
+                Append("[Last character sent - releasing transmitter with BREAK]\n", Brushes.Orange);
+                if (!await Task.Run(() => _link.SendBreakAndWait("cmd:", 3000)))
+                { Append("[No cmd: prompt after BREAK]\n", Brushes.OrangeRed); return; }
+            }
+            if (!await CmdAndWait("R")) Append("[No cmd: after R]\n", Brushes.OrangeRed);
+            else Append("[Morse send complete - receiving]\n", Brushes.LightGreen);
+        }
+        finally
+        {
+            capturing = false;
+            _link.TextReceived -= onRx;
+            _morseSending = false;
+        }
+    }
+
     private async Task RunAction(TncAction action)
     {
         if (_link.KissMode) { StatusText.Text = "In KISS mode - turn KISS off for commands"; return; }
+        if (action is TncAction.EmergencyStop or TncAction.StopTransmission) _morseAbort = true;
         if (!_link.IsOpen) { StatusText.Text = "Not connected"; return; }
         if (_actionRunning) return;
         _actionRunning = true;
