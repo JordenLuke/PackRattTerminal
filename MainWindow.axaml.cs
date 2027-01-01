@@ -31,9 +31,9 @@ public partial class MainWindow : Window
 
         foreach (var m in Modes)
         {
-            var b = new Button { Content = m, Margin = new Avalonia.Thickness(0, 0, 4, 4) };
+            var b = new Button { Content = m, Tag = TncModeTracker.FromCommand(m), Margin = new Avalonia.Thickness(0, 0, 4, 4) };
             b.Click += (_, _) => { _mode.Request(TncModeTracker.FromCommand(m)); Send(m); };
-            ModePanel.Children.Add(b);
+            ModePanel.Children.Insert(ModePanel.Children.Count - 1, b);
         }
 
         Log.Info("App started; log file: " + Log.FilePath);
@@ -256,14 +256,16 @@ public partial class MainWindow : Window
     {
         bool connected = _link.IsOpen;
         KissToggle.IsChecked = on;
-        KissToggle.Content = on ? "KISS: ON" : "KISS: OFF";
         KissToggle.IsEnabled = connected;
         InputBox.IsEnabled = connected;
         SendBtn.IsEnabled = connected;
-        foreach (var c in new Control[] { ModePanel, AttentionBtn, CmdModeBtn, ConverseBtn,         RcveBtn, XmitBtn, StopTxBtn, EmergencyBtn,
+        foreach (var c in ModePanel.Children)
+            if (c != KissToggle) c.IsEnabled = connected && !on;
+        foreach (var c in new Control[] { AttentionBtn, CmdModeBtn, ConverseBtn, RcveBtn, XmitBtn, StopTxBtn, EmergencyBtn,
                      ConnectCallBox, PktConnectBtn, PktDisconnectBtn })
             c.IsEnabled = connected && !on;
         SettingsBtn.IsEnabled = true;
+        UpdateModeUi();
     }
 
     private void SendInput()

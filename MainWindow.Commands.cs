@@ -11,9 +11,9 @@ public partial class MainWindow
 
     private void InitModeTracking()
     {
-        _mode.Changed += () => Dispatcher.UIThread.Post(() => ModeStatus.Text = _mode.ToString());
+        _mode.Changed += () => Dispatcher.UIThread.Post(UpdateModeUi);
         _link.TextReceived += t => Dispatcher.UIThread.Post(() => _mode.Feed(t));
-        ModeStatus.Text = _mode.ToString();
+        UpdateModeUi();
 
         CmdModeBtn.Click += (_, _) => _ = RunAction(TncAction.EnterCommandMode);
         ConverseBtn.Click += (_, _) => _ = RunAction(TncAction.Converse);
@@ -21,6 +21,32 @@ public partial class MainWindow
         XmitBtn.Click += (_, _) => _ = RunAction(TncAction.Transmit);
         StopTxBtn.Click += (_, _) => _ = RunAction(TncAction.StopTransmission);
         EmergencyBtn.Click += (_, _) => _ = RunAction(TncAction.EmergencyStop);
+    }
+
+    private static readonly IBrush ActiveBrush = new SolidColorBrush(Color.Parse("#1E6FD9"));
+
+    private void SetActive(Avalonia.Controls.Button b, bool active)
+    {
+        if (active) { b.Background = ActiveBrush; b.Foreground = Brushes.White; }
+        else { b.ClearValue(Avalonia.Controls.Button.BackgroundProperty); b.ClearValue(Avalonia.Controls.Button.ForegroundProperty); }
+    }
+
+    /// <summary>Refreshes the mode label, blue "active" highlighting and per-mode control button captions.</summary>
+    private void UpdateModeUi()
+    {
+        ModeStatus.Text = _mode.ToString();
+        var mode = _mode.Effective;
+        bool kiss = _link.KissMode;
+        foreach (var c in ModePanel.Children)
+            if (c is Avalonia.Controls.Button b)
+                SetActive(b, c == KissToggle ? kiss : !kiss && b.Tag is TncMode m && m == mode);
+        CmdModeBtn.Content = TncCommands.Label(mode, TncAction.EnterCommandMode);
+        ConverseBtn.Content = TncCommands.Label(mode, TncAction.Converse);
+        ConverseBtn.IsVisible = mode != TncMode.Morse;
+        RcveBtn.Content = TncCommands.Label(mode, TncAction.Receive);
+        XmitBtn.Content = TncCommands.Label(mode, TncAction.Transmit);
+        StopTxBtn.Content = TncCommands.Label(mode, TncAction.StopTransmission);
+        EmergencyBtn.Content = TncCommands.Label(mode, TncAction.EmergencyStop);
     }
 
     private async Task RunAction(TncAction action)
@@ -31,7 +57,7 @@ public partial class MainWindow
         _actionRunning = true;
         try
         {
-            foreach (var step in TncCommands.Resolve(_mode.Confirmed, action))
+            foreach (var step in TncCommands.Resolve(_mode.Effective, action))
             {
                 switch (step.Kind)
                 {

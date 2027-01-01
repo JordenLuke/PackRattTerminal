@@ -41,6 +41,22 @@ public static class TncCommands
     public const byte CtrlC = 0x03;
     public const byte CtrlD = 0x04;
 
+    /// <summary>Button caption showing the actual key/command used in the given mode.</summary>
+    public static string Label(TncMode mode, TncAction action)
+    {
+        bool morse = mode == TncMode.Morse;
+        return action switch
+        {
+            TncAction.EnterCommandMode => "Cmd (Ctrl-C)",
+            TncAction.Transmit => morse ? "Transmit (X)" : "Transmit (XMIT)",
+            TncAction.Receive => morse ? "Receive (R)" : "Receive (RCVE)",
+            TncAction.Converse => morse ? "Converse (X)" : "Converse (K)",
+            TncAction.StopTransmission => morse ? "Stop TX (Ctrl-D)" : "Stop TX (Ctrl-C)",
+            TncAction.EmergencyStop => "Emergency Stop (BREAK)",
+            _ => action.ToString(),
+        };
+    }
+
     public static TncStep[] Resolve(TncMode mode, TncAction action)
     {
         bool morse = mode == TncMode.Morse;
@@ -94,6 +110,9 @@ public sealed class TncModeTracker
             if (name.StartsWith(prefix, StringComparison.Ordinal)) return mode;
         return TncMode.Unknown;
     }
+
+    /// <summary>Confirmed mode, falling back to the last one the user asked for.</summary>
+    public TncMode Effective => Confirmed != TncMode.Unknown ? Confirmed : Requested;
 
     public void Request(TncMode mode) { Requested = mode; Changed?.Invoke(); }
 

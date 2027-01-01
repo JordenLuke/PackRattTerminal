@@ -27,7 +27,9 @@
     <ScrollViewer DockPanel.Dock="Right" Width="290" Margin="8,8,0,0">
       <StackPanel Spacing="6">
         <TextBlock Text="Mode" FontWeight="Bold"/>
-        <WrapPanel x:Name="ModePanel"/>
+        <WrapPanel x:Name="ModePanel">
+          <ToggleButton x:Name="KissToggle" Content="KISS" Margin="0,0,4,4"/>
+        </WrapPanel>
         <TextBlock x:Name="ModeStatus" Opacity="0.7"/>
         <TextBlock Text="Control" FontWeight="Bold" Margin="0,8,0,0"/>
         <WrapPanel>
@@ -38,7 +40,6 @@
           <Button x:Name="StopTxBtn" Content="Stop TX (Ctrl-D)" Margin="0,0,4,4"/>
           <Button x:Name="EmergencyBtn" Content="Emergency Stop" Margin="0,0,4,4"/>
           <Button x:Name="AttentionBtn" Content="Wake (CR)" Margin="0,0,4,4"/>
-          <ToggleButton x:Name="KissToggle" Content="KISS: OFF" Margin="0,0,4,4"/>
         </WrapPanel>
         <TextBlock Text="Packet" FontWeight="Bold" Margin="0,8,0,0"/>
         <Grid ColumnDefinitions="*,Auto">
