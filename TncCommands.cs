@@ -19,6 +19,8 @@ public enum TncStepKind
     CtrlCUntilPrompt,
     /// <summary>Send a serial BREAK (TimeoutMs to wait) and require the "cmd:" prompt; the reliable way out of a stuck transmit.</summary>
     BreakToPrompt,
+    /// <summary>Send a control byte and wait for "cmd:"; if the TNC ignores it (the PK-232 stops reading the serial port while keyed in Morse), fall back to a serial BREAK.</summary>
+    ControlOrBreak,
     /// <summary>Wait for the "cmd:" prompt; abort the remaining steps if it never appears.</summary>
     WaitCommandPrompt,
 }
@@ -29,6 +31,7 @@ public readonly record struct TncStep(TncStepKind Kind, string Text = "", byte C
     public static TncStep Line(string text) => new(TncStepKind.Line, text);
     public static TncStep Raw(string text) => new(TncStepKind.Raw, text);
     public static TncStep WaitPrompt(int timeoutMs = 4000) => new(TncStepKind.WaitCommandPrompt, TimeoutMs: timeoutMs);
+    public static TncStep CtrlOrBreak(byte code, int timeoutMs = 4000) => new(TncStepKind.ControlOrBreak, Code: code, TimeoutMs: timeoutMs);
     public static TncStep Break(int timeoutMs = 3000) => new(TncStepKind.BreakToPrompt, TimeoutMs: timeoutMs);
     public static TncStep CtrlCUntilPrompt(int attempts = 5, int timeoutMs = 1500) =>
         new(TncStepKind.CtrlCUntilPrompt, Code: CtrlC, TimeoutMs: timeoutMs, Attempts: attempts);
@@ -68,7 +71,7 @@ public static class TncCommands
             TncAction.Receive => morse ? new[] { TncStep.Line("R") } : new[] { TncStep.Line("RCVE") },
             TncAction.Converse => morse ? new[] { TncStep.Line("X") } : new[] { TncStep.Line("K") },
             // Ctrl-D lets the transmit buffer drain first, so it is not an emergency stop.
-            TncAction.StopTransmission => morse ? new[] { TncStep.Ctrl(CtrlD) } : new[] { TncStep.Ctrl(CtrlC) },
+            TncAction.StopTransmission => morse ? new[] { TncStep.CtrlOrBreak(CtrlD) } : new[] { TncStep.Ctrl(CtrlC) },
             TncAction.EmergencyStop => morse
                 ? new[] { TncStep.Break(), TncStep.Line("R") }
                 : new[] { TncStep.Break() },

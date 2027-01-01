@@ -99,6 +99,17 @@ public partial class MainWindow
                             return;
                         }
                         break;
+                    case TncStepKind.ControlOrBreak:
+                        _mode.LeftPrompt();
+                        Append($"» ^{(char)('@' + step.Code)} ({action})\n");
+                        if (await Task.Run(() => _link.SendControlAndWait(step.Code, "cmd:", step.TimeoutMs))) break;
+                        Append("[TNC ignored the control key while keyed - sending BREAK]\n", Brushes.Orange);
+                        if (!await Task.Run(() => _link.SendBreakAndWait("cmd:", 3000)))
+                        {
+                            Append("[No cmd: prompt after BREAK - " + action + " not completed]\n", Brushes.OrangeRed);
+                            return;
+                        }
+                        break;
                     case TncStepKind.WaitCommandPrompt:
                         bool ok = await Task.Run(() => _link.WaitFor("cmd:", step.TimeoutMs));
                         if (!ok)

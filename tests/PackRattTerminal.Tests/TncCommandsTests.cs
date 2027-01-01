@@ -23,10 +23,10 @@ public class TncCommandsTests
     }
 
     [Fact]
-    public void Morse_stop_is_real_ctrl_d_byte()
+    public void Morse_stop_is_ctrl_d_with_break_fallback()
     {
         var step = Assert.Single(TncCommands.Resolve(TncMode.Morse, TncAction.StopTransmission));
-        Assert.Equal(TncStepKind.Control, step.Kind);
+        Assert.Equal(TncStepKind.ControlOrBreak, step.Kind);
         Assert.Equal(0x04, step.Code);
         // PacRatLink.SendControl encodes via Latin1: the control char must stay a single raw byte.
         Assert.Equal(new byte[] { 0x04 }, Encoding.Latin1.GetBytes(((char)step.Code).ToString()));
