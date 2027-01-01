@@ -15,16 +15,21 @@ public enum TncStepKind
     Line,
     /// <summary>Text with no carriage return.</summary>
     Raw,
+    /// <summary>Send Ctrl-C (repeated, Attempts times, TimeoutMs apart) until the "cmd:" prompt appears; abort if it never does.</summary>
+    CtrlCUntilPrompt,
     /// <summary>Wait for the "cmd:" prompt; abort the remaining steps if it never appears.</summary>
     WaitCommandPrompt,
 }
 
-public readonly record struct TncStep(TncStepKind Kind, string Text = "", byte Code = 0, int TimeoutMs = 0)
+public readonly record struct TncStep(TncStepKind Kind, string Text = "", byte Code = 0, int TimeoutMs = 0, int Attempts = 0)
 {
     public static TncStep Ctrl(byte code) => new(TncStepKind.Control, Code: code);
     public static TncStep Line(string text) => new(TncStepKind.Line, text);
     public static TncStep Raw(string text) => new(TncStepKind.Raw, text);
     public static TncStep WaitPrompt(int timeoutMs = 4000) => new(TncStepKind.WaitCommandPrompt, TimeoutMs: timeoutMs);
+    public static TncStep CtrlCUntilPrompt(int attempts = 5, int timeoutMs = 1500) =>
+        new(TncStepKind.CtrlCUntilPrompt, Code: CtrlC, TimeoutMs: timeoutMs, Attempts: attempts);
+    private const byte CtrlC = 0x03;
 }
 
 /// <summary>Maps a UI action to the serial steps the PK-232 needs in the given operating mode.</summary>
@@ -45,8 +50,8 @@ public static class TncCommands
             // Ctrl-D lets the transmit buffer drain first, so it is not an emergency stop.
             TncAction.StopTransmission => morse ? new[] { TncStep.Ctrl(CtrlD) } : new[] { TncStep.Ctrl(CtrlC) },
             TncAction.EmergencyStop => morse
-                ? new[] { TncStep.Ctrl(CtrlC), TncStep.WaitPrompt(), TncStep.Line("R") }
-                : new[] { TncStep.Ctrl(CtrlC), TncStep.WaitPrompt() },
+                ? new[] { TncStep.CtrlCUntilPrompt(), TncStep.Line("R") }
+                : new[] { TncStep.CtrlCUntilPrompt() },
             _ => Array.Empty<TncStep>(),
         };
     }
@@ -55,7 +60,7 @@ public static class TncCommands
 /// <summary>Tracks the mode the user asked for separately from the mode the TNC has confirmed.</summary>
 public sealed class TncModeTracker
 {
-    private static readonly Regex OpmodeRx = new(@"Opmode now\s+(\w+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex OpmodeRx = new(@"Opmode\s+now\s+(\w+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private string _tail = "";
 
     public TncMode Requested { get; private set; } = TncMode.Unknown;

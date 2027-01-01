@@ -145,6 +145,20 @@ public sealed class PacRatLink : IDisposable
 
     public void SendControl(byte code) => SendRaw(((char)code).ToString());
 
+    /// <summary>Sends a control byte and waits for a token in the reply (buffer cleared first, so the reply can't be missed).</summary>
+    public bool SendControlAndWait(byte code, string token, int timeoutMs)
+    {
+        lock (_textGate) _recent.Clear();
+        SendControl(code);
+        var end = Environment.TickCount64 + timeoutMs;
+        while (Environment.TickCount64 < end)
+        {
+            lock (_textGate) if (_recent.ToString().Contains(token)) return true;
+            Thread.Sleep(30);
+        }
+        return false;
+    }
+
     private void ReadLoop()
     {
         var buf = new byte[512];

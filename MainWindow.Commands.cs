@@ -50,6 +50,20 @@ public partial class MainWindow
                         _mode.LeftPrompt();
                         _link.SendRaw(step.Text);
                         break;
+                    case TncStepKind.CtrlCUntilPrompt:
+                        bool got = false;
+                        _mode.LeftPrompt();
+                        for (int i = 1; i <= step.Attempts && !got; i++)
+                        {
+                            Append($"» ^C ({action}, try {i}/{step.Attempts})\n");
+                            got = await Task.Run(() => _link.SendControlAndWait(step.Code, "cmd:", step.TimeoutMs));
+                        }
+                        if (!got)
+                        {
+                            Append("[No cmd: prompt from TNC after repeated Ctrl-C - " + action + " not completed]\n", Brushes.OrangeRed);
+                            return;
+                        }
+                        break;
                     case TncStepKind.WaitCommandPrompt:
                         bool ok = await Task.Run(() => _link.WaitFor("cmd:", step.TimeoutMs));
                         if (!ok)

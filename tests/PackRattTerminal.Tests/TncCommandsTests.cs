@@ -33,13 +33,14 @@ public class TncCommandsTests
     }
 
     [Fact]
-    public void Morse_emergency_stop_is_ctrl_c_wait_prompt_then_R()
+    public void Morse_emergency_stop_repeats_ctrl_c_until_prompt_then_R()
     {
         var steps = TncCommands.Resolve(TncMode.Morse, TncAction.EmergencyStop);
-        Assert.Equal(3, steps.Length);
-        Assert.Equal(TncStep.Ctrl(0x03), steps[0]);
-        Assert.Equal(TncStepKind.WaitCommandPrompt, steps[1].Kind);
-        Assert.Equal(TncStep.Line("R"), steps[2]);
+        Assert.Equal(2, steps.Length);
+        Assert.Equal(TncStepKind.CtrlCUntilPrompt, steps[0].Kind);
+        Assert.Equal(0x03, steps[0].Code);
+        Assert.True(steps[0].Attempts > 1);
+        Assert.Equal(TncStep.Line("R"), steps[1]);
     }
 
     [Fact]
@@ -64,8 +65,8 @@ public class TncModeTrackerTests
     public void Confirms_mode_from_opmode_reply_even_when_split_across_chunks()
     {
         var t = new TncModeTracker();
-        t.Feed("Opmode no");
-        t.Feed("w MOrse\r\ncmd:");
+        t.Feed("Opmode   was PAcket    \r\nOpmode   no");
+        t.Feed("w MOrse     \r\ncmd:");
         Assert.Equal(TncMode.Morse, t.Confirmed);
         Assert.True(t.AtCommandPrompt);
     }
