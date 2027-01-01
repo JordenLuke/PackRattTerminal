@@ -312,6 +312,16 @@ public partial class MainWindow : Window
             Append($"   ⚠ no echo or ack heard for message {id} after 30 s\n", Brushes.Gray);
     }
 
+    private async void TrackBeacon(string info)
+    {
+        var msg = new SentMsg { Info = info };
+        _sent.Add(msg);
+        if (_sent.Count > 50) _sent.RemoveAt(0);
+        await System.Threading.Tasks.Task.Delay(30000);
+        if (!msg.Echoed)
+            Append("   ? beacon not heard back from a digipeater after 30 s\n", Brushes.Gray);
+    }
+
     private void Send(string text)
     {
         if (_link.KissMode) { StatusText.Text = "In KISS mode - turn KISS off for commands"; return; }
@@ -357,7 +367,7 @@ public partial class MainWindow : Window
         // Digipeated copy of one of our own transmissions.
         if (call.Length > 0 && src.Equals(call, StringComparison.OrdinalIgnoreCase))
         {
-            var msg = _sent.Find(m => m.Info == info);
+            var msg = _sent.FindLast(m => m.Info == info);
             if (msg != null)
             {
                 var via = "";
