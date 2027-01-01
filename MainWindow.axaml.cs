@@ -31,9 +31,9 @@ public partial class MainWindow : Window
 
         foreach (var m in Modes)
         {
-            var b = new Button { Content = m, Margin = new Avalonia.Thickness(0, 0, 4, 4) };
-            b.Click += (_, _) => Send(m);
-            ModePanel.Children.Add(b);
+            var b = new Button { Content = m, Tag = TncModeTracker.FromCommand(m), Margin = new Avalonia.Thickness(0, 0, 4, 4) };
+            b.Click += (_, _) => { _mode.Request(TncModeTracker.FromCommand(m)); Send(m); };
+            ModePanel.Children.Insert(ModePanel.Children.Count - 1, b);
         }
 
         Log.Info("App started; log file: " + Log.FilePath);
@@ -54,11 +54,7 @@ public partial class MainWindow : Window
         ApplyScale(double.TryParse(AppSettings.Get("UI_SCALE"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var sc) ? sc : 1.0);
 
         AttentionBtn.Click += (_, _) => Send("");
-        CmdModeBtn.Click += (_, _) =>
-        {
-            if (_link.KissMode) { StatusText.Text = "In KISS mode - turn KISS off for commands"; return; }
-            Append("» ^C\n"); _link.SendControl(0x03);
-        };
+        InitModeTracking();
         KissToggle.Click += async (_, _) =>
         {
             bool want = KissToggle.IsChecked == true;
@@ -115,9 +111,6 @@ public partial class MainWindow : Window
             }
             SetKissUi(want);
         };
-        ConverseBtn.Click += (_, _) => Send("K");
-        RcveBtn.Click += (_, _) => Send("RCVE");
-        XmitBtn.Click += (_, _) => Send("XMIT");
         PktConnectBtn.Click += (_, _) =>
         {
             if (!string.IsNullOrWhiteSpace(ConnectCallBox.Text))
@@ -240,6 +233,11 @@ public partial class MainWindow : Window
             else
             {
                 StatusText.Text = $"Connected {port} - command mode";
+                _mode.LeftPrompt();
+                _link.SendLine("OPMODE");
+                await System.Threading.Tasks.Task.Run(() => _link.WaitFor("cmd:", 2500));
+                if (!_link.IsOpen) return;
+                StatusText.Text = $"Connected {port} - {_mode}";
             }
         }
         catch (Exception ex)
@@ -253,6 +251,7 @@ public partial class MainWindow : Window
     private void Disconnect()
     {
         _link.Close();
+        _mode.Reset();
         SetKissUi(false);
         ConnectBtn.Content = "Connect";
         StatusText.Text = "Disconnected";
@@ -262,20 +261,29 @@ public partial class MainWindow : Window
     {
         bool connected = _link.IsOpen;
         KissToggle.IsChecked = on;
-        KissToggle.Content = on ? "KISS: ON" : "KISS: OFF";
         KissToggle.IsEnabled = connected;
         InputBox.IsEnabled = connected;
         SendBtn.IsEnabled = connected;
-        foreach (var c in new Control[] { ModePanel, AttentionBtn, CmdModeBtn, ConverseBtn, RcveBtn, XmitBtn,
+        foreach (var c in ModePanel.Children)
+            if (c != KissToggle) c.IsEnabled = connected && !on;
+        foreach (var c in new Control[] { AttentionBtn, CmdModeBtn, ConverseBtn, RcveBtn, XmitBtn, StopTxBtn, EmergencyBtn,
                      ConnectCallBox, PktConnectBtn, PktDisconnectBtn })
             c.IsEnabled = connected && !on;
         SettingsBtn.IsEnabled = true;
+        UpdateModeUi();
     }
 
     private void SendInput()
     {
         var text = InputBox.Text ?? "";
         if (_link.KissMode) { SendAprs(text); InputBox.Text = ""; return; }
+        if (_mode.Effective == TncMode.Morse && AutoMorseCheck.IsChecked == true && text.Trim().Length > 0 && !text.StartsWith('/') && !_morseSending && !_actionRunning)
+        {
+            _ = SendMorseMessage(text.Trim());
+            InputBox.Text = "";
+            return;
+        }
+        if (text.StartsWith('/') && AutoMorseCheck.IsChecked == true) text = text[1..];
         if (CmdOnlyCheck.IsChecked == true) Send(text);
         else if (_link.IsOpen) { Append("» " + text); _link.SendRaw(text); }
         InputBox.Text = "";
@@ -327,6 +335,7 @@ public partial class MainWindow : Window
         if (_link.KissMode) { StatusText.Text = "In KISS mode - turn KISS off for commands"; return; }
         if (!_link.IsOpen) { StatusText.Text = "Not connected"; return; }
         Append("» " + text + "\n");
+        _mode.LeftPrompt();
         _link.SendLine(text);
     }
 
