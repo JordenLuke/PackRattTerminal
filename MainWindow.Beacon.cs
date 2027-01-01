@@ -148,6 +148,7 @@ public partial class MainWindow
         var info = GpsService.FormatAprsPosition(lat, lon, AppSettings.Get("SYMBOL"), AppSettings.Get("BEACON_COMMENT"));
         _link.SendBytes(Kiss.Wrap(Kiss.BuildUiFrame(call, "APRS", path, info)));
         Append($"» BEACON {call}>APRS{(path.Length > 0 ? "," + string.Join(",", path) : "")}:{info}\n", Brushes.Cyan, true);
+        TrackBeacon(info);
 
         int.TryParse(AppSettings.Get("BEACON_MINUTES"), out var mins);
         _nextBeacon = DateTime.UtcNow.AddMinutes(Math.Max(1, mins));
