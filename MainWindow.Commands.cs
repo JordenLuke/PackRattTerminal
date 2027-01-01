@@ -44,6 +44,7 @@ public partial class MainWindow
         CmdModeBtn.Content = TncCommands.Label(mode, TncAction.EnterCommandMode);
         ConverseBtn.Content = TncCommands.Label(mode, TncAction.Converse);
         ConverseBtn.IsVisible = mode != TncMode.Morse;
+        AutoMorseCheck.IsVisible = mode == TncMode.Morse && !kiss;
         RcveBtn.Content = TncCommands.Label(mode, TncAction.Receive);
         XmitBtn.Content = TncCommands.Label(mode, TncAction.Transmit);
         StopTxBtn.Content = TncCommands.Label(mode, TncAction.StopTransmission);

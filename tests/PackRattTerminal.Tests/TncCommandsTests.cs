@@ -80,6 +80,14 @@ public class TncModeTrackerTests
     }
 
     [Fact]
+    public void Opmode_query_reply_without_now_is_parsed()
+    {
+        var t = new TncModeTracker();
+        t.Feed("Opmode    MOrse      RCVE 20\r\ncmd:");
+        Assert.Equal(TncMode.Morse, t.Confirmed);
+    }
+
+    [Fact]
     public void Reset_forgets_everything()
     {
         var t = new TncModeTracker();

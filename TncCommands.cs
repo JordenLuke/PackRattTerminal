@@ -83,7 +83,7 @@ public static class TncCommands
 /// <summary>Tracks the mode the user asked for separately from the mode the TNC has confirmed.</summary>
 public sealed class TncModeTracker
 {
-    private static readonly Regex OpmodeRx = new(@"Opmode\s+now\s+(\w+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex OpmodeRx = new(@"Opmode\s+(?:now\s+)?(?!was\b)(\w+)(?=\s)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private string _tail = "";
 
     public TncMode Requested { get; private set; } = TncMode.Unknown;

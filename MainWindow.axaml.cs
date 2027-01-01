@@ -233,6 +233,11 @@ public partial class MainWindow : Window
             else
             {
                 StatusText.Text = $"Connected {port} - command mode";
+                _mode.LeftPrompt();
+                _link.SendLine("OPMODE");
+                await System.Threading.Tasks.Task.Run(() => _link.WaitFor("cmd:", 2500));
+                if (!_link.IsOpen) return;
+                StatusText.Text = $"Connected {port} - {_mode}";
             }
         }
         catch (Exception ex)
