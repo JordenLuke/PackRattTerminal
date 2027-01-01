@@ -46,6 +46,8 @@ public sealed class SettingsWindow : Window
 
         // HF modes
         new("MSPEED", "HF modes", "Morse speed in words per minute."),
+        new("EAS", "HF modes", "Echo As Sent: typed characters are echoed only when they are actually sent over the air. Used by Auto TX (Morse); the app turns it on for each send.", true),
+        new("WORDOUT", "HF modes", "Morse: send a word only once it is complete (after you type a space), so you can still edit the word you are typing.", true),
         new("ABAUD", "HF modes", "ASCII speed in baud on HF."),
         new("RBAUD", "HF modes", "Baudot (RTTY) speed in baud."),
         new("ARQTMO", "HF modes", "AMTOR ARQ timeout in seconds."),
