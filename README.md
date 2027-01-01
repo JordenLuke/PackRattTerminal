@@ -22,7 +22,7 @@ Manual flow: click MORSE, then Transmit (`X`), type your message, then Stop TX (
 4. Wait until every character has been echoed and the echo has been idle for 2 s, or `cmd:` appears (falling back to BREAK with a timeout of 15 s + 1.5 s per character)
 5. `R` to return to receive
 
-While Auto TX is on, any text typed in Morse mode is transmitted. Start a line with `/` to send it as a TNC command instead, e.g. `/MSPEED 15`. Emergency Stop or Stop TX aborts a send in progress. Auto TX is experimental and has not been tested on the air.
+While Auto TX is on, any text typed in Morse mode is transmitted. Start a line with `/` to send it as a TNC command instead, e.g. `/MSPEED 15`. Emergency Stop or Stop TX aborts a send in progress. Auto TX has been tested on the air.
 
 ## Run
 
