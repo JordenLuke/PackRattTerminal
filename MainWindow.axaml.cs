@@ -104,10 +104,7 @@ public partial class MainWindow : Window
             else
             {
                 Append("» KISS exit frame C0 FF C0\n");
-                _link.SendBytes(Kiss.ExitFrame);
-                _link.KissMode = false;
-                await System.Threading.Tasks.Task.Delay(1000);
-                _link.SendRaw("\r");
+                if (!await ExitKissAsync()) return;
             }
             SetKissUi(want);
         };
@@ -257,6 +254,40 @@ public partial class MainWindow : Window
         StatusText.Text = "Disconnected";
     }
 
+    /// <summary>Leaves KISS: two exit frames, then a serial BREAK as a last resort. Verified by waiting for cmd:.</summary>
+    private async System.Threading.Tasks.Task<bool> ExitKissAsync()
+    {
+        bool exited = await System.Threading.Tasks.Task.Run(() =>
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                if (i == 1)
+                {
+                    // A BREAK has been seen to un-stick a TNC that ignores the exit frame.
+                    Log.Info("KISS exit frame ignored - trying BREAK");
+                    _link.KissMode = false;
+                    if (_link.SendBreakAndWait("cmd:", 4000)) return true;
+                    continue;
+                }
+                _link.KissMode = true;
+                System.Threading.Thread.Sleep(500); // let pending frames finish
+                _link.SendBytes(Kiss.ExitFrame);
+                System.Threading.Thread.Sleep(1000);
+                _link.KissMode = false;
+                _link.SendRaw("\r");
+                if (_link.WaitFor("cmd:", 2500)) return true;
+            }
+            return false;
+        });
+        if (!exited)
+        {
+            _link.KissMode = true;
+            Append("[TNC did not leave KISS (frames and BREAK failed). Press Emergency Stop to retry, or power-cycle the TNC.]\n");
+            SetKissUi(true);
+        }
+        return exited;
+    }
+
     private void SetKissUi(bool on)
     {
         bool connected = _link.IsOpen;
@@ -269,6 +300,7 @@ public partial class MainWindow : Window
         foreach (var c in new Control[] { AttentionBtn, CmdModeBtn, ConverseBtn, RcveBtn, XmitBtn, StopTxBtn, EmergencyBtn,
                      ConnectCallBox, PktConnectBtn, PktDisconnectBtn })
             c.IsEnabled = connected && !on;
+        EmergencyBtn.IsEnabled = connected; // always available: in KISS it breaks out
         SettingsBtn.IsEnabled = true;
         UpdateModeUi();
     }

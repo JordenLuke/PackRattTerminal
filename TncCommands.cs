@@ -50,11 +50,11 @@ public static class TncCommands
         bool morse = mode == TncMode.Morse;
         return action switch
         {
-            TncAction.EnterCommandMode => "Cmd (Ctrl-C)",
+            TncAction.EnterCommandMode => "Command mode",
             TncAction.Transmit => morse ? "Transmit (X)" : "Transmit (XMIT)",
             TncAction.Receive => morse ? "Receive (R)" : "Receive (RCVE)",
             TncAction.Converse => morse ? "Converse (X)" : "Converse (K)",
-            TncAction.StopTransmission => morse ? "Stop TX (Ctrl-D)" : "Stop TX (Ctrl-C)",
+            TncAction.StopTransmission => "Stop TX",
             TncAction.EmergencyStop => "Emergency Stop (BREAK)",
             _ => action.ToString(),
         };
