@@ -36,6 +36,8 @@ public sealed class SettingsWindow : Window
         new("UNPROTO", "Packet / VHF", "Destination and digipeater path for unconnected (UI) packets, e.g. CQ VIA WIDE1-1."),
         new("MONITOR", "Packet / VHF", "Which packets are shown as text (0 = none). Keep at 0 for KISS use; monitor text can flood a 1200-baud link."),
         new("MSTAMP", "Packet / VHF", "Put a time stamp on monitored packets.", true),
+        new("CONSTAMP", "Packet / VHF", "Time-stamp connect and disconnect messages. Only useful once the TNC clock is set.", true),
+        new("DAYSTAMP", "Packet / VHF", "Include the date, not just the time, in time stamps. Only useful once the TNC clock is set.", true),
         new("TXDELAY", "Packet / VHF", "Delay between keying the transmitter and sending data, in 10 ms units. Too low and the start of the packet is lost."),
         new("PERSIST", "Packet / VHF", "How aggressively the TNC grabs a free channel (0-255). Lower is more polite."),
         new("SLOTTIME", "Packet / VHF", "Time between channel-busy checks, in 10 ms units."),
