@@ -84,6 +84,20 @@ public sealed class PacRatLink : IDisposable
     /// <summary>True once any byte has been received since the port was opened.</summary>
     public volatile bool AnyRx;
 
+    private long _lastRxTick;
+
+    /// <summary>Waits until nothing has been received for quietMs (or maxMs passes). Returns true if the line went quiet.</summary>
+    public bool WaitForQuiet(int quietMs, int maxMs)
+    {
+        var end = Environment.TickCount64 + maxMs;
+        while (Environment.TickCount64 < end)
+        {
+            if (Environment.TickCount64 - Interlocked.Read(ref _lastRxTick) >= quietMs) return true;
+            Thread.Sleep(50);
+        }
+        return false;
+    }
+
     public bool IsOpen => _port?.IsOpen == true;
 
     public static string[] PortNames() => SerialPort.GetPortNames();
@@ -192,8 +206,8 @@ public sealed class PacRatLink : IDisposable
                 if (n <= 0) continue;
                 Log.Info($"RX {n}B ({(KissMode ? "KISS" : "TEXT")}) hex: {Log.Hex(buf.AsSpan(0, n))} | txt: {Log.Printable(buf.AsSpan(0, n))}");
                 AnyRx = true;
-                if (!KissMode && HasKissDataStart(buf.AsSpan(0, n)))
-                {
+                _lastRxTick = Environment.TickCount64;(buf.AsSpan(0, n)))
+                if (!KissMode && HasKissDataStart(buf.AsSpan(0, n)))(buf.AsSpan(0, n)))                {
                     KissMode = true;
                     KissDetected?.Invoke();
                 }

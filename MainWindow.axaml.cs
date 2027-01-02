@@ -270,7 +270,7 @@ public partial class MainWindow : Window
                     continue;
                 }
                 _link.KissMode = true;
-                System.Threading.Thread.Sleep(500); // let pending frames finish
+                _link.WaitForQuiet(800, 8000); // the exit frame is ignored while data is still streaming in
                 _link.SendBytes(Kiss.ExitFrame);
                 System.Threading.Thread.Sleep(1000);
                 _link.KissMode = false;
