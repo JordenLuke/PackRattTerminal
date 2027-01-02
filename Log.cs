@@ -2,15 +2,14 @@ using System;
 using System.IO;
 using System.Text;
 
-namespace PackRattTerminal;
+namespace PakRattTerminal;
 
 /// <summary>Timestamped diagnostics to the console, a log file, and an optional UI sink.</summary>
 public static class Log
 {
     private static readonly object Gate = new();
     public static string FilePath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "PackRattTerminal", "logs", $"session-{DateTime.Now:yyyyMMdd-HHmmss}.log");
+        AppSettings.DataDir, "logs", $"session-{DateTime.Now:yyyyMMdd-HHmmss}.log");
 
     private const long MaxBytes = 3L * 1024 * 1024;
     private const long KeepBytes = 2L * 1024 * 1024;

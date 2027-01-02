@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="PackRattTerminal.MainWindow"
-        Icon="avares://PackRattTerminal/icon.png" Title="PacRat 232 Terminal" Width="1043" Height="734">
+        x:Class="PakRattTerminal.MainWindow"
+        Icon="avares://PakRattTerminal/icon.png" Title="PAKRATT 232 Terminal" Width="1043" Height="734">
 
   <DockPanel Margin="8">
     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6">
@@ -35,11 +35,11 @@
         <TextBlock x:Name="ModeStatus" Opacity="0.7"/>
         <TextBlock Text="Control" FontWeight="Bold" Margin="0,8,0,0"/>
         <WrapPanel>
-          <Button x:Name="CmdModeBtn" Content="Cmd (Ctrl-C)" Margin="0,0,4,4"/>
+          <Button x:Name="CmdModeBtn" Content="Command mode" Margin="0,0,4,4"/>
           <Button x:Name="ConverseBtn" Content="Converse (K)" Margin="0,0,4,4"/>
           <Button x:Name="RcveBtn" Content="Receive" Margin="0,0,4,4"/>
           <Button x:Name="XmitBtn" Content="Transmit" Margin="0,0,4,4"/>
-          <Button x:Name="StopTxBtn" Content="Stop TX (Ctrl-D)" Margin="0,0,4,4"/>
+          <Button x:Name="StopTxBtn" Content="Stop TX" Margin="0,0,4,4"/>
           <Button x:Name="EmergencyBtn" Content="Emergency Stop" Margin="0,0,4,4"/>
           <Button x:Name="AttentionBtn" Content="Wake (CR)" Margin="0,0,4,4"/>
         </WrapPanel>
@@ -50,7 +50,7 @@
         </Grid>
         <Button x:Name="PktDisconnectBtn" Content="Disconnect"/>
         <TextBlock Text="APRS messaging (KISS mode)" FontWeight="Bold" Margin="0,8,0,0"/>
-        <TextBox x:Name="MyCallBox" PlaceholderText="Your call (e.g. KF7YEM-7)"/>
+        <TextBox x:Name="MyCallBox" PlaceholderText="Your call (e.g. N0CALL-7)"/>
         <TextBox x:Name="PathBox" Text="WIDE1-1" PlaceholderText="Digi path"/>
         <TextBox x:Name="ToBox" PlaceholderText="Message to (blank = send as status text)"/>
         <TextBlock Text="GPS / Location" FontWeight="Bold" Margin="0,8,0,0"/>

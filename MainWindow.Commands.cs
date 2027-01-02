@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using Avalonia.Media;
 using Avalonia.Threading;
 
-namespace PackRattTerminal;
+namespace PakRattTerminal;
 
 public partial class MainWindow
 {
@@ -21,7 +21,11 @@ public partial class MainWindow
         RcveBtn.Click += (_, _) => _ = RunAction(TncAction.Receive);
         XmitBtn.Click += (_, _) => _ = RunAction(TncAction.Transmit);
         StopTxBtn.Click += (_, _) => _ = RunAction(TncAction.StopTransmission);
-        EmergencyBtn.Click += (_, _) => _ = RunAction(TncAction.EmergencyStop);
+        EmergencyBtn.Click += (_, _) =>
+        {
+            if (_link.KissMode) { Append("» Emergency Stop - leaving KISS\n"); _ = ExitKissAsync().ContinueWith(t => { if (t.Result) Avalonia.Threading.Dispatcher.UIThread.Post(() => SetKissUi(false)); }); }
+            else _ = RunAction(TncAction.EmergencyStop);
+        };
     }
 
     private static readonly IBrush ActiveBrush = new SolidColorBrush(Color.Parse("#1E6FD9"));
@@ -48,6 +52,7 @@ public partial class MainWindow
         RcveBtn.Content = TncCommands.Label(mode, TncAction.Receive);
         XmitBtn.Content = TncCommands.Label(mode, TncAction.Transmit);
         StopTxBtn.Content = TncCommands.Label(mode, TncAction.StopTransmission);
+        StopTxBtn.IsVisible = mode == TncMode.Morse; // elsewhere it would be the same Ctrl-C as the command-mode button
         EmergencyBtn.Content = TncCommands.Label(mode, TncAction.EmergencyStop);
     }
 

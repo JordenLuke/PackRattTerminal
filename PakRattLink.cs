@@ -3,12 +3,12 @@ using System.IO.Ports;
 using System.Text;
 using System.Threading;
 
-namespace PackRattTerminal;
+namespace PakRattTerminal;
 
 /// <summary>
-/// Thin serial wrapper for an AEA PK-232 / PacRat 232 in terminal (non-KISS) mode.
+/// Thin serial wrapper for an AEA PK-232 / PAKRATT 232 in terminal (non-KISS) mode.
 /// </summary>
-public sealed class PacRatLink : IDisposable
+public sealed class PakRattLink : IDisposable
 {
     private SerialPort? _port;
     private Thread? _reader;
@@ -84,6 +84,20 @@ public sealed class PacRatLink : IDisposable
     /// <summary>True once any byte has been received since the port was opened.</summary>
     public volatile bool AnyRx;
 
+    private long _lastRxTick;
+
+    /// <summary>Waits until nothing has been received for quietMs (or maxMs passes). Returns true if the line went quiet.</summary>
+    public bool WaitForQuiet(int quietMs, int maxMs)
+    {
+        var end = Environment.TickCount64 + maxMs;
+        while (Environment.TickCount64 < end)
+        {
+            if (Environment.TickCount64 - Interlocked.Read(ref _lastRxTick) >= quietMs) return true;
+            Thread.Sleep(50);
+        }
+        return false;
+    }
+
     public bool IsOpen => _port?.IsOpen == true;
 
     public static string[] PortNames() => SerialPort.GetPortNames();
@@ -102,7 +116,7 @@ public sealed class PacRatLink : IDisposable
         AnyRx = false;
         Log.Info($"OPEN {portName} {baud} {dataBits}{(parity == Parity.Even ? 'E' : 'N')}1 DTR/RTS on");
         _running = true;
-        _reader = new Thread(ReadLoop) { IsBackground = true, Name = "PacRatReader" };
+        _reader = new Thread(ReadLoop) { IsBackground = true, Name = "PakRattReader" };
         _reader.Start();
     }
 
@@ -192,6 +206,7 @@ public sealed class PacRatLink : IDisposable
                 if (n <= 0) continue;
                 Log.Info($"RX {n}B ({(KissMode ? "KISS" : "TEXT")}) hex: {Log.Hex(buf.AsSpan(0, n))} | txt: {Log.Printable(buf.AsSpan(0, n))}");
                 AnyRx = true;
+                _lastRxTick = Environment.TickCount64;
                 if (!KissMode && HasKissDataStart(buf.AsSpan(0, n)))
                 {
                     KissMode = true;

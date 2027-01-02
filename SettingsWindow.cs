@@ -10,7 +10,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 
-namespace PackRattTerminal;
+namespace PakRattTerminal;
 
 public sealed record SettingDef(string Name, string Group, string Desc, bool OnOff = false, string? Warn = null,
     bool App = false, string[]? Choices = null);
@@ -20,17 +20,23 @@ public sealed class SettingsWindow : Window
     private static readonly SettingDef[] Catalog =
     {
         // Station
-        new("MYCALL", "Station", "Your callsign (with SSID, e.g. KF7YEM-7). Used as the source of every packet the TNC sends."),
+        new("MYCALL", "Station", "Your callsign (with SSID, e.g. N0CALL-7). Used as the source of every packet the TNC sends."),
         new("MYALIAS", "Station", "An alternate call the TNC also answers to, e.g. for digipeating."),
         new("BTEXT", "Station", "The text sent in each beacon."),
         new("BEACON", "Station", "Beacon timing, e.g. EVERY 10 (units of 10 s) or AFTER n. 0 turns beaconing off."),
         new("CTEXT", "Station", "Greeting text sent to stations that connect to you."),
         new("CMSG", "Station", "Send the connect text (CTEXT) to incoming connections.", true),
 
+        // Transmit control
+        new("XMITOK", "Transmit", "Software transmit inhibit. OFF disables the PTT line in every mode, so you can test the app without keying the radio.", true,
+            "With XMITOK OFF the TNC will never key the transmitter."),
+
         // Packet / VHF
         new("UNPROTO", "Packet / VHF", "Destination and digipeater path for unconnected (UI) packets, e.g. CQ VIA WIDE1-1."),
         new("MONITOR", "Packet / VHF", "Which packets are shown as text (0 = none). Keep at 0 for KISS use; monitor text can flood a 1200-baud link."),
         new("MSTAMP", "Packet / VHF", "Put a time stamp on monitored packets.", true),
+        new("CONSTAMP", "Packet / VHF", "Time-stamp connect and disconnect messages. Only useful once the TNC clock is set.", true),
+        new("DAYSTAMP", "Packet / VHF", "Include the date, not just the time, in time stamps. Only useful once the TNC clock is set.", true),
         new("TXDELAY", "Packet / VHF", "Delay between keying the transmitter and sending data, in 10 ms units. Too low and the start of the packet is lost."),
         new("PERSIST", "Packet / VHF", "How aggressively the TNC grabs a free channel (0-255). Lower is more polite."),
         new("SLOTTIME", "Packet / VHF", "Time between channel-busy checks, in 10 ms units."),
@@ -43,6 +49,10 @@ public sealed class SettingsWindow : Window
         new("HBAUD", "Packet / VHF", "Radio-side packet speed in baud: 300 for HF, 1200 for VHF."),
         new("DIGIPEAT", "Packet / VHF", "Let the TNC repeat packets for others.", true),
         new("TRACE", "Packet / VHF", "Show the full frame header for monitored packets.", true),
+        new("CONMODE", "Packet / VHF", "What happens when you connect: CONVERS sends your typing as text lines, TRANS sends it as-is (transparent).", Choices: new[] { "CONVERS", "TRANS" }),
+        new("CBELL", "Packet / VHF", "Ring the terminal bell when a connection is made or lost.", true),
+        new("HID", "Packet / VHF", "Send an ID beacon every 9.5 minutes while the TNC is transmitting.", true),
+        new("SQUELCH", "Packet / VHF", "Use the radio's squelch line for carrier detect. Only works if the black squelch wire is connected.", true),
 
         // HF modes
         new("MSPEED", "HF modes", "Morse speed in words per minute."),
@@ -50,6 +60,11 @@ public sealed class SettingsWindow : Window
         new("WORDOUT", "HF modes", "Morse: send a word only once it is complete (after you type a space), so you can still edit the word you are typing.", true),
         new("ABAUD", "HF modes", "ASCII speed in baud on HF."),
         new("RBAUD", "HF modes", "Baudot (RTTY) speed in baud."),
+        new("RXREV", "HF modes", "Reverse the receive tones (Baudot/ASCII). Turn on if RTTY decodes as garbage because the sideband is inverted.", true),
+        new("TXREV", "HF modes", "Reverse the transmit tones (Baudot/ASCII). Match this to the other station's setting.", true),
+        new("WIDESHFT", "HF modes", "Use 850 Hz shift instead of 170 Hz for Baudot/ASCII.", true),
+        new("USOS", "HF modes", "Baudot: after a space, treat following letters-case characters as letters (unshift on space).", true),
+        new("ACRRTTY", "HF modes", "Baudot/ASCII: automatically insert a carriage return after this many characters per line (0 disables)."),
         new("ARQTMO", "HF modes", "AMTOR ARQ timeout in seconds."),
         new("MYSELCAL", "HF modes", "Your AMTOR selective-call identifier."),
 
@@ -124,7 +139,7 @@ public sealed class SettingsWindow : Window
     private static readonly IBrush Blue = Brushes.DodgerBlue;
     private static readonly IBrush PendingBg = new SolidColorBrush(Color.FromArgb(60, 30, 144, 255));
 
-    private readonly PacRatLink _link;
+    private readonly PakRattLink _link;
     private readonly GpsService _gps;
     private readonly TextBlock _gpsStatus = new() { FontWeight = FontWeight.Bold, Margin = new Thickness(4, 2) };
     private readonly Avalonia.Threading.DispatcherTimer _liveTimer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -137,7 +152,7 @@ public sealed class SettingsWindow : Window
     private bool _busy;
     private bool _closed;
 
-    public SettingsWindow(PacRatLink link, GpsService gps, bool appMode, MainWindow main)
+    public SettingsWindow(PakRattLink link, GpsService gps, bool appMode, MainWindow main)
     {
         _appMode = appMode;
         _link = link;

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace PackRattTerminal;
+namespace PakRattTerminal;
 
 /// <summary>KISS framing plus minimal AX.25 UI-frame encode/decode for APRS.</summary>
 public static class Kiss
