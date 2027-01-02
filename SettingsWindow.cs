@@ -27,6 +27,11 @@ public sealed class SettingsWindow : Window
         new("CTEXT", "Station", "Greeting text sent to stations that connect to you."),
         new("CMSG", "Station", "Send the connect text (CTEXT) to incoming connections.", true),
 
+        // Transmit control
+        new("XMITOK", "Transmit", "Software transmit inhibit. OFF disables the PTT line in every mode, so you can test the app without keying the radio.", true,
+            "With XMITOK OFF the TNC will never key the transmitter."),
+        new("MOPTT", "Transmit", "Morse only: key the PTT line while sending Morse. XMITOK must also be ON.", true),
+
         // Packet / VHF
         new("UNPROTO", "Packet / VHF", "Destination and digipeater path for unconnected (UI) packets, e.g. CQ VIA WIDE1-1."),
         new("MONITOR", "Packet / VHF", "Which packets are shown as text (0 = none). Keep at 0 for KISS use; monitor text can flood a 1200-baud link."),
