@@ -4,7 +4,7 @@ using System.IO.Ports;
 using System.Text;
 using System.Threading;
 
-namespace PackRattTerminal;
+namespace PakRattTerminal;
 
 public readonly record struct GpsFix(double Lat, double Lon, DateTime TimeUtc, int Satellites);
 

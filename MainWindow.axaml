@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="PackRattTerminal.MainWindow"
-        Icon="avares://PackRattTerminal/icon.png" Title="PAKRATT 232 Terminal" Width="1043" Height="734">
+        x:Class="PakRattTerminal.MainWindow"
+        Icon="avares://PakRattTerminal/icon.png" Title="PAKRATT 232 Terminal" Width="1043" Height="734">
 
   <DockPanel Margin="8">
     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6">

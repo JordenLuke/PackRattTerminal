@@ -1,7 +1,7 @@
 ﻿using Avalonia;
 using System;
 
-namespace PackRattTerminal;
+namespace PakRattTerminal;
 
 class Program
 {

@@ -1,7 +1,7 @@
 using System;
 using System.Text.RegularExpressions;
 
-namespace PackRattTerminal;
+namespace PakRattTerminal;
 
 public enum TncMode { Unknown, Command, Packet, Ascii, Morse, Baudot, Amtor, Navtex }
 

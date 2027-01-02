@@ -3,13 +3,24 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 
-namespace PackRattTerminal;
+namespace PakRattTerminal;
 
 /// <summary>Settings that belong to this app only (never sent to the TNC), stored as JSON.</summary>
 public static class AppSettings
 {
-    private static readonly string FilePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PackRattTerminal", "settings.json");
+    /// <summary>App data folder. A folder from before the PAKRATT rename is moved over once so settings and logs are kept.</summary>
+    public static readonly string DataDir = ResolveDataDir();
+
+    private static string ResolveDataDir()
+    {
+        var root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var dir = Path.Combine(root, "PakRattTerminal");
+        var old = Path.Combine(root, "PackRattTerminal");
+        try { if (!Directory.Exists(dir) && Directory.Exists(old)) Directory.Move(old, dir); } catch { }
+        return dir;
+    }
+
+    private static readonly string FilePath = Path.Combine(DataDir, "settings.json");
 
     public static readonly Dictionary<string, string> Defaults = new()
     {

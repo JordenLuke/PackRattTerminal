@@ -7,7 +7,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 
-namespace PackRattTerminal;
+namespace PakRattTerminal;
 
 public partial class MainWindow
 {

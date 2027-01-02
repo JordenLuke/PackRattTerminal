@@ -10,7 +10,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 
-namespace PackRattTerminal;
+namespace PakRattTerminal;
 
 public sealed record SettingDef(string Name, string Group, string Desc, bool OnOff = false, string? Warn = null,
     bool App = false, string[]? Choices = null);
@@ -139,7 +139,7 @@ public sealed class SettingsWindow : Window
     private static readonly IBrush Blue = Brushes.DodgerBlue;
     private static readonly IBrush PendingBg = new SolidColorBrush(Color.FromArgb(60, 30, 144, 255));
 
-    private readonly PacRatLink _link;
+    private readonly PakRattLink _link;
     private readonly GpsService _gps;
     private readonly TextBlock _gpsStatus = new() { FontWeight = FontWeight.Bold, Margin = new Thickness(4, 2) };
     private readonly Avalonia.Threading.DispatcherTimer _liveTimer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -152,7 +152,7 @@ public sealed class SettingsWindow : Window
     private bool _busy;
     private bool _closed;
 
-    public SettingsWindow(PacRatLink link, GpsService gps, bool appMode, MainWindow main)
+    public SettingsWindow(PakRattLink link, GpsService gps, bool appMode, MainWindow main)
     {
         _appMode = appMode;
         _link = link;

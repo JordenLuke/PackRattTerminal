@@ -1,5 +1,5 @@
 using System.Text;
-using PackRattTerminal;
+using PakRattTerminal;
 
 public class TncCommandsTests
 {
@@ -28,7 +28,7 @@ public class TncCommandsTests
         var step = Assert.Single(TncCommands.Resolve(TncMode.Morse, TncAction.StopTransmission));
         Assert.Equal(TncStepKind.ControlOrBreak, step.Kind);
         Assert.Equal(0x04, step.Code);
-        // PacRatLink.SendControl encodes via Latin1: the control char must stay a single raw byte.
+        // PakRattLink.SendControl encodes via Latin1: the control char must stay a single raw byte.
         Assert.Equal(new byte[] { 0x04 }, Encoding.Latin1.GetBytes(((char)step.Code).ToString()));
     }
 

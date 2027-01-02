@@ -43,7 +43,7 @@ Manual flow: click MORSE, then Transmit (`X`), type your message, then Stop TX (
 
 While Auto TX is on, any text typed in Morse mode is transmitted. Start a line with `/` to send it as a TNC command instead, e.g. `/MSPEED 15`. Emergency Stop or Stop TX aborts a send in progress. Auto TX has been tested on the air.
 
-App-only settings are stored in `%LOCALAPPDATA%\PackRattTerminal\settings.json`; debug logs go to `%LOCALAPPDATA%\PackRattTerminal\logs`.
+App-only settings are stored in `%LOCALAPPDATA%\PakRattTerminal\settings.json`; debug logs go to `%LOCALAPPDATA%\PakRattTerminal\logs`.
 
 ## About this project
 

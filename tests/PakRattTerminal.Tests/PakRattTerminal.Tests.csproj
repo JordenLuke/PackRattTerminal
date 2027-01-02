@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\PackRattTerminal.csproj" />
+    <ProjectReference Include="..\..\PakRattTerminal.csproj" />
   </ItemGroup>
 
 </Project>

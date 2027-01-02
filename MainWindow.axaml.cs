@@ -7,13 +7,13 @@ using Avalonia.Media;
 using Avalonia.Input;
 using Avalonia.Threading;
 
-namespace PackRattTerminal;
+namespace PakRattTerminal;
 
 public partial class MainWindow : Window
 {
     private static readonly string[] Modes = { "PACKET", "ASCII", "MORSE", "BAUDOT", "AMTOR", "NAVTEX" };
 
-    private readonly PacRatLink _link = new();
+    private readonly PakRattLink _link = new();
 
     public MainWindow()
     {
@@ -190,7 +190,7 @@ public partial class MainWindow : Window
 
     private void RefreshPorts()
     {
-        var ports = PacRatLink.PortNames();
+        var ports = PakRattLink.PortNames();
         Array.Sort(ports);
         PortBox.ItemsSource = ports;
         if (ports.Length > 0) PortBox.SelectedIndex = 0;

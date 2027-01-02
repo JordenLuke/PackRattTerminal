@@ -3,12 +3,12 @@ using System.IO.Ports;
 using System.Text;
 using System.Threading;
 
-namespace PackRattTerminal;
+namespace PakRattTerminal;
 
 /// <summary>
 /// Thin serial wrapper for an AEA PK-232 / PAKRATT 232 in terminal (non-KISS) mode.
 /// </summary>
-public sealed class PacRatLink : IDisposable
+public sealed class PakRattLink : IDisposable
 {
     private SerialPort? _port;
     private Thread? _reader;
@@ -116,7 +116,7 @@ public sealed class PacRatLink : IDisposable
         AnyRx = false;
         Log.Info($"OPEN {portName} {baud} {dataBits}{(parity == Parity.Even ? 'E' : 'N')}1 DTR/RTS on");
         _running = true;
-        _reader = new Thread(ReadLoop) { IsBackground = true, Name = "PacRatReader" };
+        _reader = new Thread(ReadLoop) { IsBackground = true, Name = "PakRattReader" };
         _reader.Start();
     }
 
