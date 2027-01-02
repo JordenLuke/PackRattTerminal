@@ -48,6 +48,10 @@ public sealed class SettingsWindow : Window
         new("HBAUD", "Packet / VHF", "Radio-side packet speed in baud: 300 for HF, 1200 for VHF."),
         new("DIGIPEAT", "Packet / VHF", "Let the TNC repeat packets for others.", true),
         new("TRACE", "Packet / VHF", "Show the full frame header for monitored packets.", true),
+        new("CONMODE", "Packet / VHF", "What happens when you connect: CONVERS sends your typing as text lines, TRANS sends it as-is (transparent).", Choices: new[] { "CONVERS", "TRANS" }),
+        new("CBELL", "Packet / VHF", "Ring the terminal bell when a connection is made or lost.", true),
+        new("HID", "Packet / VHF", "Send an ID beacon every 9.5 minutes while the TNC is transmitting.", true),
+        new("SQUELCH", "Packet / VHF", "Use the radio's squelch line for carrier detect. Only works if the black squelch wire is connected.", true),
 
         // HF modes
         new("MSPEED", "HF modes", "Morse speed in words per minute."),
@@ -55,6 +59,11 @@ public sealed class SettingsWindow : Window
         new("WORDOUT", "HF modes", "Morse: send a word only once it is complete (after you type a space), so you can still edit the word you are typing.", true),
         new("ABAUD", "HF modes", "ASCII speed in baud on HF."),
         new("RBAUD", "HF modes", "Baudot (RTTY) speed in baud."),
+        new("RXREV", "HF modes", "Reverse the receive tones (Baudot/ASCII). Turn on if RTTY decodes as garbage because the sideband is inverted.", true),
+        new("TXREV", "HF modes", "Reverse the transmit tones (Baudot/ASCII). Match this to the other station's setting.", true),
+        new("WIDESHFT", "HF modes", "Use 850 Hz shift instead of 170 Hz for Baudot/ASCII.", true),
+        new("USOS", "HF modes", "Baudot: after a space, treat following letters-case characters as letters (unshift on space).", true),
+        new("ACRRTTY", "HF modes", "Baudot/ASCII: automatically insert a carriage return after this many characters per line (0 disables)."),
         new("ARQTMO", "HF modes", "AMTOR ARQ timeout in seconds."),
         new("MYSELCAL", "HF modes", "Your AMTOR selective-call identifier."),
 
