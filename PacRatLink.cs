@@ -206,8 +206,9 @@ public sealed class PacRatLink : IDisposable
                 if (n <= 0) continue;
                 Log.Info($"RX {n}B ({(KissMode ? "KISS" : "TEXT")}) hex: {Log.Hex(buf.AsSpan(0, n))} | txt: {Log.Printable(buf.AsSpan(0, n))}");
                 AnyRx = true;
-                _lastRxTick = Environment.TickCount64;(buf.AsSpan(0, n)))
-                if (!KissMode && HasKissDataStart(buf.AsSpan(0, n)))(buf.AsSpan(0, n)))                {
+                _lastRxTick = Environment.TickCount64;
+                if (!KissMode && HasKissDataStart(buf.AsSpan(0, n)))
+                {
                     KissMode = true;
                     KissDetected?.Invoke();
                 }
