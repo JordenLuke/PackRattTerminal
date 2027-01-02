@@ -6,7 +6,7 @@ using System.Threading;
 namespace PackRattTerminal;
 
 /// <summary>
-/// Thin serial wrapper for an AEA PK-232 / PacRat 232 in terminal (non-KISS) mode.
+/// Thin serial wrapper for an AEA PK-232 / PAKRATT 232 in terminal (non-KISS) mode.
 /// </summary>
 public sealed class PacRatLink : IDisposable
 {

@@ -20,7 +20,7 @@ public sealed class SettingsWindow : Window
     private static readonly SettingDef[] Catalog =
     {
         // Station
-        new("MYCALL", "Station", "Your callsign (with SSID, e.g. KF7YEM-7). Used as the source of every packet the TNC sends."),
+        new("MYCALL", "Station", "Your callsign (with SSID, e.g. N0CALL-7). Used as the source of every packet the TNC sends."),
         new("MYALIAS", "Station", "An alternate call the TNC also answers to, e.g. for digipeating."),
         new("BTEXT", "Station", "The text sent in each beacon."),
         new("BEACON", "Station", "Beacon timing, e.g. EVERY 10 (units of 10 s) or AFTER n. 0 turns beaconing off."),

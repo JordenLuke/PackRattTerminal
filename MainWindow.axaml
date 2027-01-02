@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="PackRattTerminal.MainWindow"
-        Icon="avares://PackRattTerminal/icon.png" Title="PacRat 232 Terminal" Width="1043" Height="734">
+        Icon="avares://PackRattTerminal/icon.png" Title="PAKRATT 232 Terminal" Width="1043" Height="734">
 
   <DockPanel Margin="8">
     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6">
@@ -50,7 +50,7 @@
         </Grid>
         <Button x:Name="PktDisconnectBtn" Content="Disconnect"/>
         <TextBlock Text="APRS messaging (KISS mode)" FontWeight="Bold" Margin="0,8,0,0"/>
-        <TextBox x:Name="MyCallBox" PlaceholderText="Your call (e.g. KF7YEM-7)"/>
+        <TextBox x:Name="MyCallBox" PlaceholderText="Your call (e.g. N0CALL-7)"/>
         <TextBox x:Name="PathBox" Text="WIDE1-1" PlaceholderText="Digi path"/>
         <TextBox x:Name="ToBox" PlaceholderText="Message to (blank = send as status text)"/>
         <TextBlock Text="GPS / Location" FontWeight="Bold" Margin="0,8,0,0"/>
